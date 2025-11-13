@@ -55,3 +55,13 @@ class Goomba(Enemy):
         self.image.fill((139, 69, 19))
         self.rect = self.image.get_rect(topleft=pos)
         self.speed = 2
+
+
+class Coin(pygame.sprite.Sprite):
+    def __init__(self, pos):
+        super().__init__()
+        size = TILE_SIZE // 2
+        self.image = pygame.Surface((size, size), pygame.SRCALPHA)
+        pygame.draw.circle(self.image, (255, 215, 0), (size // 2, size // 2), size // 2)
+        # Center coin in tile
+        self.rect = self.image.get_rect(center=(pos[0] + TILE_SIZE // 2, pos[1] + TILE_SIZE // 2))

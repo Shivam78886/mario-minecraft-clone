@@ -1,0 +1,33 @@
+2025-11-13 08:29:48,023 INFO: Starting smoke test
+2025-11-13 08:29:48,027 ERROR: Smoke test failed
+Traceback (most recent call last):
+  File "/Users/shivamgorbade/Desktop/Try/tools/smoke_test.py", line 19, in run_smoke
+    g = Game()
+  File "/Users/shivamgorbade/Desktop/Try/game.py", line 50, in __init__
+    self.font = pygame.font.SysFont('Futura', 22)
+                ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/Users/shivamgorbade/Desktop/Try/.venv/lib/python3.14/site-packages/pygame/sysfont.py", line 460, in SysFont
+    return constructor(fontname, size, set_bold, set_italic)
+  File "/Users/shivamgorbade/Desktop/Try/.venv/lib/python3.14/site-packages/pygame/sysfont.py", line 378, in font_constructor
+    font = Font(fontpath, size)
+pygame.error: font not initialized
+2025-11-13 08:29:58,709 INFO: Starting smoke test
+2025-11-13 08:29:58,729 ERROR: Smoke test failed
+Traceback (most recent call last):
+  File "/Users/shivamgorbade/Desktop/Try/tools/smoke_test.py", line 21, in run_smoke
+    g.update()
+    ~~~~~~~~^^
+  File "/Users/shivamgorbade/Desktop/Try/game.py", line 116, in update
+    self.players.update(self.blocks)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/shivamgorbade/Desktop/Try/.venv/lib/python3.14/site-packages/pygame/sprite.py", line 556, in update
+    sprite.update(*args, **kwargs)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/shivamgorbade/Desktop/Try/sprites/player.py", line 114, in update
+    self.get_input()
+    ~~~~~~~~~~~~~~^^
+  File "/Users/shivamgorbade/Desktop/Try/sprites/player.py", line 63, in get_input
+    keys = pygame.key.get_pressed()
+pygame.error: video system not initialized
+2025-11-13 08:30:23,752 INFO: Starting smoke test
+2025-11-13 08:30:25,103 INFO: Smoke test completed successfully

@@ -1,7 +1,7 @@
 import pygame
 from settings import *
 from sprites.blocks import Block, Brick, QuestionBlock, Ground, Pipe, Wall, Cloud
-from sprites.enemies import Goomba
+from sprites.enemies import Goomba, Coin
 from sprites.goal import GoalPole
 
 
@@ -237,15 +237,19 @@ class Level:
     def __init__(self, level_num):
         self.level_num = level_num if level_num in self.BLUEPRINTS else 1
         self.blueprint = self.BLUEPRINTS[self.level_num]
+        # Sprite groups
         self.blocks = pygame.sprite.Group()
         self.enemies = pygame.sprite.Group()
+        self.coins = pygame.sprite.Group()
         self.decorations = pygame.sprite.Group()
         self.goal_group = pygame.sprite.Group()
+        # Level metrics and defaults
         self.height_tiles = SCREEN_HEIGHT // TILE_SIZE
         self.player_pos = (100, SCREEN_HEIGHT - TILE_SIZE * 4)
         self.world_width = SCREEN_WIDTH
         self.goal_x = SCREEN_WIDTH - TILE_SIZE * 2
         self.ground_y = self.height_tiles - 2
+        # Build the level geometry
         self.create_level()
 
     def tile_to_pixel(self, tile_pos):
@@ -259,9 +263,11 @@ class Level:
         self.goal_x = self.blueprint.get('goal_x', width_tiles - 2) * TILE_SIZE
         self.player_pos = self.tile_to_pixel(self.blueprint.get('player_start', (2, ground_y - 2)))
 
+        # Build core level geometry
         self.build_ground(width_tiles, ground_y)
         self.build_platforms(self.blueprint.get('platforms', []))
         self.build_question_blocks(self.blueprint.get('question_blocks', []))
+        self.build_coins_near_questions(self.blueprint.get('question_blocks', []))
         self.build_bricks(self.blueprint.get('bricks', []))
         self.build_pipes(self.blueprint.get('pipes', []))
         self.build_walls(self.blueprint.get('walls', []))
@@ -269,6 +275,24 @@ class Level:
         self.build_clouds(self.blueprint.get('clouds', []))
         self.build_enemies(self.blueprint.get('enemies', []))
         self.build_goal(self.blueprint.get('goal'))
+        # Ensure player spawn is placed on top of the nearest block or ground
+        # Assume player height is roughly 2 tiles; if spawn is floating, snap to surface
+        player_px, player_py = self.player_pos
+        player_width = TILE_SIZE
+        player_height = TILE_SIZE * 2
+        # Find blocks that overlap player's x column
+        column_blocks = [b for b in self.blocks if b.rect.left <= player_px < b.rect.right]
+        if column_blocks:
+            # choose the topmost block (smallest y) that is below or at the player's y
+            candidate = min(column_blocks, key=lambda b: b.rect.top)
+            # Place player on top of this block
+            spawn_y = candidate.rect.top - player_height
+            self.player_pos = (player_px, spawn_y)
+        else:
+            # No block in column: snap to ground level
+            ground_y = self.ground_y * TILE_SIZE
+            spawn_y = ground_y - player_height
+            self.player_pos = (player_px, spawn_y)
 
     def build_ground(self, width_tiles, ground_y):
         for x in range(width_tiles):
@@ -278,19 +302,25 @@ class Level:
     def build_platforms(self, platforms):
         for platform in platforms:
             is_brick = platform.get('type', 'brick') == 'brick'
-            tile_cls = Brick if is_brick else Block
             start_x, y = platform['start']
             for offset in range(platform.get('length', 1)):
                 pos = ((start_x + offset) * TILE_SIZE, y * TILE_SIZE)
-                # Brick takes only pos; Block requires size (width/height)
+                # Brick takes only pos; Block requires a size argument
                 if is_brick:
-                    self.blocks.add(tile_cls(pos))
+                    self.blocks.add(Brick(pos))
                 else:
-                    self.blocks.add(tile_cls(pos, TILE_SIZE))
+                    self.blocks.add(Block(pos, TILE_SIZE))
 
     def build_question_blocks(self, positions):
         for tile in positions:
             self.blocks.add(QuestionBlock(self.tile_to_pixel(tile)))
+
+    def build_coins_near_questions(self, positions):
+        # spawn a coin slightly above each question block as a sample
+        for tile in positions:
+            px, py = self.tile_to_pixel(tile)
+            coin_pos = (px, py - TILE_SIZE)
+            self.coins.add(Coin(coin_pos))
 
     def build_bricks(self, positions):
         for tile in positions:

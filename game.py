@@ -47,16 +47,28 @@ class Game:
         self.state = PLAYING
         self.current_level = 1
         self.camera_offset = pygame.math.Vector2(0, 0)
-        self.font = pygame.font.SysFont('Futura', 22)
+        try:
+            self.font = pygame.font.SysFont('Futura', 22)
+        except Exception:
+            # Fallback if system fonts are not available (headless/test env)
+            try:
+                self.font = pygame.font.Font(None, 22)
+            except Exception:
+                # Last resort: create a small dummy object with a render method
+                class DummyFont:
+                    def render(self, *args, **kwargs):
+                        return pygame.Surface((0, 0))
+                self.font = DummyFont()
         self.music_started = False
         self.setup_sprite_groups()
         self.load_level(self.current_level)
         self.start_music()
-
     def setup_sprite_groups(self):
         self.players = pygame.sprite.Group()
         self.items = pygame.sprite.Group()
         self.goal_group = pygame.sprite.Group()
+        self.coins = pygame.sprite.Group()
+        self.score = 0
 
     def load_level(self, level_number):
         self.level = Level(level_number)
@@ -65,6 +77,8 @@ class Game:
         self.decorations = self.level.decorations
         self.blocks = self.level.blocks
         self.enemies = self.level.enemies
+        # Level may provide an initial coin group
+        self.coins = getattr(self.level, 'coins', pygame.sprite.Group())
         self.goal_group = self.level.goal_group
         self.camera_offset.update(0, 0)
         self.state = PLAYING
@@ -98,8 +112,16 @@ class Game:
         if self.state != PLAYING:
             return
 
+        # Update sprites (Player.update accepts blocks as optional param)
         self.players.update(self.blocks)
         self.enemies.update(self.blocks)
+
+        # coin collection
+        if hasattr(self, 'coins') and self.coins:
+            coin_hits = pygame.sprite.spritecollide(self.player, self.coins, True)
+            if coin_hits:
+                self.score += len(coin_hits) * 100
+
         self.update_camera()
         self.handle_player_enemy_collisions()
         self.check_goal_reached()
@@ -138,6 +160,8 @@ class Game:
         self.draw_background(screen)
         self.draw_decorations(screen)
         self.draw_group(screen, self.blocks)
+        if hasattr(self, 'coins'):
+            self.draw_group(screen, self.coins)
         self.draw_group(screen, self.goal_group)
         self.draw_group(screen, self.enemies)
         self.draw_group(screen, self.players)
@@ -169,6 +193,8 @@ class Game:
     def draw_ui(self, screen):
         level_text = self.font.render(f"World {self.current_level}", True, WHITE)
         screen.blit(level_text, (16, 12))
+        score_text = self.font.render(f"Score: {self.score}", True, WHITE)
+        screen.blit(score_text, (SCREEN_WIDTH - score_text.get_width() - 16, 12))
         if self.state == GAME_OVER:
             prompt = self.font.render("Game Over - Press R to Retry", True, WHITE)
             screen.blit(prompt, (SCREEN_WIDTH // 2 - prompt.get_width() // 2, SCREEN_HEIGHT // 3))
