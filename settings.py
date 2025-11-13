@@ -1,0 +1,43 @@
+# Game settings
+SCREEN_WIDTH = 960
+SCREEN_HEIGHT = 640
+TILE_SIZE = 32
+SCROLL_MARGIN = SCREEN_WIDTH // 3
+
+# Colors
+SKY_BLUE = (138, 198, 252)
+HORIZON_BLUE = (93, 173, 236)
+GROUND_BROWN = (171, 83, 40)
+BRICK_BROWN = (189, 111, 67)
+PIPE_GREEN = (48, 122, 88)
+CLOUD_WHITE = (255, 255, 255)
+CLOUD_OUTLINE = (210, 210, 210)
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+
+# Physics settings
+GRAVITY = 0.82
+JUMP_SPEED = -23
+PLAYER_ACCELERATION = 1.0
+PLAYER_AIR_ACCELERATION = 0.55
+PLAYER_FRICTION = 0.88
+PLAYER_AIR_FRICTION = 0.95
+PLAYER_MAX_SPEED = 7.2
+MAX_FALL_SPEED = 21
+
+# Game states
+MENU = 'menu'
+PLAYING = 'playing'
+GAME_OVER = 'game_over'
+
+# Player states
+IDLE = 'idle'
+WALKING = 'walking'
+JUMPING = 'jumping'
+FALLING = 'falling'
+
+# Sprite groups
+PLAYER_GROUP = 'player'
+ENEMY_GROUP = 'enemies'
+BLOCK_GROUP = 'blocks'
+ITEM_GROUP = 'items'
